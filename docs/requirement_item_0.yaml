@@ -1,0 +1,81 @@
+access: Open access for all users.
+behaviour: Fully responsive interface with real-time UI updates on changes. Robust
+  input validation. All lists are paginated, searchable, and filterable. Master-detail
+  view synchronizes selection and editing. Inline, modal, and form workflows must
+  provide instant feedback on user actions. Export/downloads are fast and easy to
+  access. All updates reflect immediately in local and backend state.
+name: Inventory Management
+page:
+  behaviour: Inventory table supports pagination, live search/filter, and row selection.
+    Details panel updates to reflect current selection. Real-time updates propagate
+    instantly to table and detail panel. Modals/forms validate on input. Exports start
+    immediately and indicate progress. Alerts remain visible until resolved.
+  id: inventory_dashboard
+  purpose: Provides a comprehensive interface for inventory listing, detail viewing,
+    stock adjustments, threshold alerts, exporting data, and adding new products.
+  sections:
+  - behaviour: Paginated table with search and multi-criteria filtering (by category,
+      status, etc). Clicking a row loads detail in the detail pane. Visual alert icons
+      for low stock. Table refreshes immediately on stock or product updates.
+    blocks:
+    - behaviour: Displays all inventory items; supports pagination, search, filter,
+        and row selection for detail view.
+      id: inventory_master_table
+    - behaviour: Visually marks rows where current stock < threshold. Tooltip shows
+        missing quantity.
+      id: low_stock_alert_icon
+    - behaviour: Input fields/dropdowns for filtering by category, status, and real-time
+        search by name or SKU.
+      id: table_filter_controls
+    id: inventory_table_section
+    title: Inventory List
+    visual: Left column (60%), card with header row for filters/search. Table rows
+      display key fields (name, SKU, stock, category, alert icons).
+  - behaviour: Updates instantly when master row is selected. Edit buttons open modals
+      or allow inline editing for stock and product attributes. Stock adjustments
+      provide plus/minus controls and input field. All changes sync in real time to
+      table and backend.
+    blocks:
+    - behaviour: Displays all attributes for selected item, with edit controls for
+        thresholds and product info.
+      id: item_detail_panel
+    - behaviour: Provides input and increment/decrement buttons for updating stock.
+        Updates are validated and saved instantly, reflecting changes in table and
+        UI.
+      id: stock_adjustment_controls
+    - behaviour: Allows per-product or per-category threshold configuration. Changes
+        update alert logic and UI in real time.
+      id: threshold_edit_controls
+    id: inventory_detail_section
+    title: Item Detail & Edit
+    visual: Right column (40%), card layout. Shows product image, full details (attributes,
+      stock, thresholds), with edit and adjustment actions.
+  - behaviour: Buttons trigger respective modals or workflows. Actions provide confirmation
+      and feedback (e.g., toast for export/download).
+    blocks:
+    - behaviour: Opens modal form for entering new product details and initial stock.
+        Validates all required fields and adds item to inventory on submit.
+      id: add_product_button
+    - behaviour: Triggers CSV/Excel export of current inventory dataset (all filters
+        applied), stores file to Supabase, and provides download link or triggers
+        browser download.
+      id: export_inventory_button
+    - behaviour: On click, seeds inventory table with at least 100 realistic dummy
+        items for development/testing. Refreshes UI to show new data.
+      id: populate_dummy_data_button
+    id: global_actions_section
+    title: Global Actions
+    visual: 'Row of action buttons above the table: Add Product, Export Data, Populate
+      Dummy Data. Prominent, primary accent color for main actions.'
+  title: Inventory Management
+  visual: 'Two-column layout: left pane for inventory table (master), right pane for
+    details/editing (detail). Global actions above the table. Action buttons use accent
+    colors. Alerts highlighted in red or orange. Form modals center-screen with clear
+    field labeling.'
+summary: A central platform for viewing, updating, and managing inventory, providing
+  stock tracking, low stock alerts, bulk inventory export, new product addition, and
+  a master-detail view for detailed inventory item management.
+visual: Clean, modern layout with a light theme using shades of blue (#2563EB) and
+  neutral grays. Sans-serif fonts (Inter or Roboto). Use clear card layouts, intuitive
+  iconography for alerts, and subtle shadows for depth. Consistent padding and spacing.
+  Responsive, accessible design throughout.

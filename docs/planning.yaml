@@ -1,0 +1,37 @@
+plan_items:
+- id: inventory-management
+  name: Inventory Management
+  sub_items:
+  - effort: 3
+    id: inv-01
+    name: Inventory List & Master-Detail View
+    summary: Display a paginated, searchable, and filterable list of inventory items
+      with a master-detail panel for item details and edit options.
+  - effort: 2
+    id: inv-02
+    name: Stock Adjustment & Update
+    summary: Enable inline or modal-based editing of stock numbers for each product,
+      with real-time updates reflected in the UI and database.
+  - effort: 2
+    id: inv-03
+    name: Low Stock Alerts & Threshold Management
+    summary: Show visual warnings for items below their threshold, and allow per-product
+      or per-category threshold configuration.
+  - effort: 2
+    id: inv-04
+    name: Inventory Export Functionality
+    summary: Allow admins to export inventory data (CSV/Excel) for reconciliation
+      or external analysis, using Supabase storage for downloads.
+  - effort: 2
+    id: inv-05
+    name: Add New Product to Inventory
+    summary: Provide a form to add new products directly to the inventory, including
+      all required product attributes and initial stock.
+  - effort: 1
+    id: inv-06
+    name: Populate Inventory Table with Dummy Data
+    summary: Seed the inventory table with at least 100 rows of realistic dummy data
+      for development and testing.
+  summary: Central hub for viewing, updating, and managing inventory, including stock
+    tracking, low stock alerts, inventory export, adding new products, and a master-detail
+    view for inventory items.

@@ -1,0 +1,650 @@
+client:
+  components:
+    entities:
+    - description: UI/state logic for Product (display, edit, validate).
+      entity: Product
+      name: ProductEntity
+      props:
+      - product
+      - onEdit
+      - onStockAdjust
+    features:
+    - description: Modal form for adding new product; validates, submits to API, handles
+        local cache update.
+      entities:
+      - ProductEntity
+      feature: add_product
+      name: AddProductFeature
+      props:
+      - onSubmit
+      shared:
+      - Modal
+      - Input
+      - Toast
+    - description: Inline/modal editing of product attributes/thresholds; optimistic
+        update, ETag handling.
+      entities:
+      - ProductEntity
+      feature: edit_product
+      name: EditProductFeature
+      props:
+      - product
+      - onSave
+      shared:
+      - Modal
+      - Input
+      - Toast
+    - description: Plus/minus and input controls for stock adjustment; validates,
+        submits to API, updates UI.
+      entities:
+      - ProductEntity
+      feature: adjust_stock
+      name: AdjustStockFeature
+      props:
+      - product
+      - onAdjust
+      shared:
+      - Input
+      - Toast
+    - description: Export workflow; triggers API, shows download/progress/toast.
+      entities: []
+      feature: export_inventory
+      name: ExportInventoryFeature
+      props:
+      - onExport
+      shared:
+      - ExportButton
+      - Toast
+    - description: Triggers backend seed, refreshes table on completion.
+      entities: []
+      feature: populate_dummy
+      name: PopulateDummyDataFeature
+      props:
+      - onPopulate
+      shared:
+      - Button
+      - Toast
+    shared:
+    - category: ui
+      description: Paginated, filterable, sortable table component for inventory items.
+      name: DataTable
+      props:
+      - columns
+      - rows
+      - onRowSelect
+      - onSort
+      - onPageChange
+      - loading
+      - emptyMessage
+    - category: ui
+      description: Accessible modal component for forms (add/edit product, threshold).
+      name: Modal
+      props:
+      - open
+      - onClose
+      - title
+      - children
+    - category: ui
+      description: Standardized feedback/toast notification.
+      name: Toast
+      props:
+      - message
+      - type
+      - open
+      - onClose
+    - category: ui
+      description: Loading spinner for async actions.
+      name: Spinner
+      props:
+      - size
+    - category: ui
+      description: Skeleton loader for table/panel.
+      name: Skeleton
+      props:
+      - type
+    - category: ui
+      description: Text/number input fields with validation.
+      name: Input
+      props:
+      - type
+      - value
+      - onChange
+      - label
+      - error
+    - category: ui
+      description: Category/status selectors.
+      name: Dropdown
+      props:
+      - options
+      - value
+      - onChange
+      - label
+    - category: ui
+      description: Tooltip for alerts/threshold info.
+      name: Tooltip
+      props:
+      - content
+      - children
+    - category: ui
+      description: Triggers backend export, handles progress/download.
+      name: ExportButton
+      props:
+      - onClick
+      - loading
+    - category: ui
+      description: SVG icon set (alert, edit, add, export).
+      name: Icon
+      props:
+      - name
+    - category: api
+      description: Generated OpenAPI TypeScript client for all inventory APIs.
+      name: ApiClient
+      props: []
+    - category: config
+      description: API base URLs, app settings.
+      name: Config
+      props:
+      - apiBaseUrl
+    widgets:
+    - description: Inventory list table with search, filters, pagination, row selection,
+        and low-stock alerts.
+      entities:
+      - ProductEntity
+      features:
+      - ExportInventoryFeature
+      - PopulateDummyDataFeature
+      name: inventory_table_widget
+      props:
+      - products
+      - onRowSelect
+      - onExport
+      - onPopulateDummyData
+      shared:
+      - DataTable
+      - Dropdown
+      - Input
+      - Tooltip
+      - ExportButton
+    - description: Detail/edit panel for selected product; includes stock adjustment
+        and attribute editing.
+      entities:
+      - ProductEntity
+      features:
+      - EditProductFeature
+      - AdjustStockFeature
+      name: inventory_detail_widget
+      props:
+      - product
+      - onEdit
+      - onAdjustStock
+      shared:
+      - Input
+      - Modal
+      - Toast
+    - description: Action bar with Add Product, Export, Populate Dummy Data.
+      entities: []
+      features:
+      - AddProductFeature
+      - ExportInventoryFeature
+      - PopulateDummyDataFeature
+      name: inventory_global_actions_widget
+      props:
+      - onAddProduct
+      - onExport
+      - onPopulateDummyData
+      shared:
+      - Button
+      - Modal
+      - Toast
+  pages:
+  - description: Master-detail inventory management with paginated/filterable table,
+      editable detail panel, and global actions.
+    queries:
+    - getProducts
+    - getProductById
+    route: /inventory
+    title: Inventory Management
+    widgets:
+    - inventory_table_widget
+    - inventory_detail_widget
+    - inventory_global_actions_widget
+  stores:
+  - actions:
+    - fetchProducts(params)
+    - selectProduct(id)
+    - addProduct(data)
+    - updateProduct(id, data)
+    - deleteProduct(id)
+    - adjustStock(id, adjustment)
+    - exportProducts(params)
+    - populateDummyData()
+    description: Store for inventory list, filters, selection, export, dummy data.
+    layer: features
+    name: productsStore
+    state_shape:
+    - name: items
+      type: Product[]
+    - name: total
+      type: number
+    - name: page
+      type: number
+    - name: limit
+      type: number
+    - name: filters
+      type: '{ category: string | null, status: string | null, search: string | null
+        }'
+    - name: sortBy
+      type: string
+    - name: sortOrder
+      type: string
+    - name: loading
+      type: boolean
+    - name: error
+      type: string | null
+    - name: selectedProductId
+      type: string | null
+    - name: exportInProgress
+      type: boolean
+    - name: exportUrl
+      type: string | null
+    - name: dummyDataPopulating
+      type: boolean
+  - actions:
+    - fetchProduct(id)
+    - editProduct(data)
+    - adjustStock(adjustment)
+    description: Store for selected product detail/edit state.
+    layer: entities
+    name: productDetailStore
+    state_shape:
+    - name: product
+      type: Product | null
+    - name: loading
+      type: boolean
+    - name: error
+      type: string | null
+    - name: editing
+      type: boolean
+components:
+  parameters:
+  - in_: query
+    name: page
+    required: false
+  - in_: query
+    name: limit
+    required: false
+  - in_: query
+    name: sortBy
+    required: false
+  - in_: query
+    name: sortOrder
+    required: false
+  - in_: query
+    name: category
+    required: false
+  - in_: query
+    name: status
+    required: false
+  - in_: query
+    name: search
+    required: false
+  - in_: path
+    name: id
+    required: true
+  - in_: query
+    name: format
+    required: false
+  responses:
+  - code: '200'
+    description: Success
+  - code: '201'
+    description: Created
+  - code: '204'
+    description: No Content
+  - code: '400'
+    description: Bad Request
+  - code: '404'
+    description: Not Found
+  - code: '409'
+    description: Conflict
+  - code: '422'
+    description: Validation Error
+  schemas:
+  - name: Product
+    type: object
+  - name: ProductList
+    type: object
+  - name: ProductCreateRequest
+    type: object
+  - name: ProductUpdateRequest
+    type: object
+  - name: StockAdjustmentRequest
+    type: object
+  - name: ExportResponse
+    type: object
+  - name: Error
+    type: object
+  - name: ValidationError
+    type: object
+  - name: Conflict
+    type: object
+  - name: NotFound
+    type: object
+  - name: FieldError
+    type: object
+domains:
+- apis:
+  - method: GET
+    operation:
+      description: 'Returns paginated, filterable list of products. Default order:
+        createdAt desc.'
+      operation_id: getProducts
+      summary: List all products with pagination, search, and filtering.
+      tags:
+      - inventory
+    path: /products
+  - method: GET
+    operation:
+      description: Returns single product by UUID.
+      operation_id: getProductById
+      summary: Get product by ID.
+      tags:
+      - inventory
+    path: /products/{id}
+  - method: POST
+    operation:
+      description: Creates a new product and inventory entry.
+      operation_id: createProduct
+      summary: Create new product.
+      tags:
+      - inventory
+    path: /products
+  - method: PATCH
+    operation:
+      description: Updates product fields. Uses ETag/If-Match for concurrency.
+      operation_id: updateProduct
+      summary: Update product attributes and thresholds.
+      tags:
+      - inventory
+    path: /products/{id}
+  - method: DELETE
+    operation:
+      description: Deletes product. Fails if not found.
+      operation_id: deleteProduct
+      summary: Delete product by ID.
+      tags:
+      - inventory
+    path: /products/{id}
+  - method: POST
+    operation:
+      description: Atomically increment/decrement product stock. Validates non-negative
+        stock. Uses ETag/If-Match for concurrency.
+      operation_id: adjustProductStock
+      summary: Adjust stock level for a product.
+      tags:
+      - inventory
+    path: /products/{id}/adjust-stock
+  - method: GET
+    operation:
+      description: Initiates CSV/Excel export with current filters applied. File is
+        stored and download link returned.
+      operation_id: exportProducts
+      summary: Export filtered products to CSV/Excel.
+      tags:
+      - inventory
+    path: /products/export
+  - method: POST
+    operation:
+      description: Seeds inventory with at least 100 realistic items for dev/testing.
+      operation_id: populateDummyProducts
+      summary: Populate inventory with dummy data.
+      tags:
+      - inventory
+    path: /products/populate-dummy
+  description: Inventory products, stock tracking, thresholds, and export/dummy data
+    actions.
+  models:
+  - description: A physical or digital item in the inventory.
+    fields:
+    - name: id
+      nullable: false
+      pk: true
+      type: uuid
+    - name: createdAt
+      nullable: false
+      pk: false
+      type: timestamptz
+    - name: updatedAt
+      nullable: false
+      pk: false
+      type: timestamptz
+    - name: name
+      nullable: false
+      pk: false
+      type: string
+    - name: sku
+      nullable: false
+      pk: false
+      type: string
+    - name: category
+      nullable: false
+      pk: false
+      type: string
+    - name: imageUrl
+      nullable: true
+      pk: false
+      type: string
+    - name: stock
+      nullable: false
+      pk: false
+      type: integer
+    - name: stockThreshold
+      nullable: false
+      pk: false
+      type: integer
+    - name: status
+      nullable: false
+      pk: false
+      type: string
+    name: Product
+  name: inventory
+  services:
+  - description: Business logic for products; enforces validation, uniqueness, stock
+      and threshold invariants, triggers alerts, and handles idempotency and concurrency.
+    methods:
+    - listProducts
+    - getProductById
+    - createProduct
+    - updateProduct
+    - deleteProduct
+    - adjustProductStock
+    - exportProducts
+    - populateDummyProducts
+    name: ProductService
+metadata:
+  description: Central platform for viewing, updating, and managing inventory with
+    real-time updates, low stock alerts, bulk export, and a master-detail UI.
+  generated_at: '2024-06-10T14:25:00Z'
+  name: Inventory Management
+  version: 1.0.0
+product:
+  features:
+  - description: Master-detail inventory view with search, filtering, inline editing,
+      threshold alerts, and bulk actions.
+    domains:
+    - inventory
+    id: inventory_dashboard
+    priority: high
+    title: Inventory Management Dashboard
+  goals:
+  - Provide real-time, accurate inventory visibility and stock tracking.
+  - Enable fast addition and editing of products and stock levels.
+  - Alert users to low-stock items and configurable thresholds.
+  - Support search, filtering, and bulk export of inventory data.
+  - Support rapid development/testing with dummy data population.
+  personas:
+  - description: Needs to view, update, and adjust stock levels quickly, respond to
+      low-stock alerts, and export inventory lists.
+    goals:
+    - Quickly find and update inventory items.
+    - React promptly to low stock alerts.
+    - Easily export inventory data for offline use.
+    name: Warehouse Staff
+  - description: Oversees inventory status, configures thresholds, adds new products,
+      and analyzes stock trends via exports.
+    goals:
+    - Maintain up-to-date inventory.
+    - Configure thresholds to optimize stock levels.
+    - Analyze trends with exported data.
+    name: Inventory Manager
+  summary: A central platform for viewing, updating, and managing inventory, providing
+    stock tracking, low stock alerts, bulk inventory export, new product addition,
+    and a master-detail view for detailed inventory item management.
+use_cases:
+- actors:
+  - Warehouse Staff
+  - Inventory Manager
+  apis:
+  - getProducts
+  description: User searches, filters, and pages through inventory items, viewing
+    current stock and alert statuses.
+  domains:
+  - inventory
+  happy_path:
+  - User lands on dashboard, sees inventory list.
+  - Applies search/filter; results update instantly.
+  - Selects an item; detail panel loads with full info.
+  id: UC-1
+  pages:
+  - /inventory
+  postconditions:
+  - Filtered inventory shown; details visible for selected item.
+  preconditions:
+  - Inventory exists in system.
+  title: View and Search Inventory
+- actors:
+  - Warehouse Staff
+  apis:
+  - adjustProductStock
+  description: User increases/decreases stock for a product; updates are validated
+    and reflected immediately.
+  domains:
+  - inventory
+  happy_path:
+  - User selects item; adjusts stock via controls.
+  - System validates (no negative stock).
+  - Stock updates in backend and UI; alerts update.
+  id: UC-2
+  pages:
+  - /inventory
+  postconditions:
+  - Stock updated, alerts/thresholds recalculated.
+  preconditions:
+  - Item selected; valid stock value.
+  title: Adjust Stock Levels
+- actors:
+  - Inventory Manager
+  apis:
+  - createProduct
+  description: User adds a product with initial stock and threshold; system validates
+    and creates inventory item.
+  domains:
+  - inventory
+  happy_path:
+  - User opens modal, enters details.
+  - System validates required fields.
+  - Item is created; appears in inventory table.
+  id: UC-3
+  pages:
+  - /inventory
+  postconditions:
+  - New product in inventory; UI updates.
+  preconditions:
+  - Valid product data entered.
+  title: Add New Product
+- actors:
+  - Inventory Manager
+  apis:
+  - updateProduct
+  description: User edits product details or stock threshold; changes reflected instantly.
+  domains:
+  - inventory
+  happy_path:
+  - User opens edit mode; updates fields.
+  - System validates and saves changes.
+  - Detail panel and master table reflect updates.
+  id: UC-4
+  pages:
+  - /inventory
+  postconditions:
+  - Product/threshold updated.
+  preconditions:
+  - Item selected; valid changes.
+  title: Edit Product Attributes/Thresholds
+- actors:
+  - Inventory Manager
+  - Warehouse Staff
+  apis:
+  - exportProducts
+  description: User exports inventory (with filters applied) to CSV/Excel; download
+    link provided.
+  domains:
+  - inventory
+  happy_path:
+  - User clicks export; file is generated.
+  - Download link/toast appears; user downloads file.
+  id: UC-5
+  pages:
+  - /inventory
+  postconditions:
+  - File downloaded.
+  preconditions:
+  - Inventory data present.
+  title: Export Inventory Data
+- actors:
+  - Inventory Manager
+  apis:
+  - populateDummyProducts
+  description: User populates system with dummy inventory items for dev/testing; UI
+    refreshes.
+  domains:
+  - inventory
+  happy_path:
+  - User clicks populate; 100+ items created.
+  - Table refreshes with new data.
+  id: UC-6
+  pages:
+  - /inventory
+  postconditions:
+  - Inventory populated.
+  preconditions:
+  - System has few items.
+  title: Populate Dummy Data
+user_journeys:
+- id: UJ-1
+  persona: Warehouse Staff
+  related_use_cases:
+  - UC-1
+  - UC-2
+  - UC-3
+  - UC-4
+  - UC-5
+  - UC-6
+  steps:
+  - action: Open dashboard, see inventory list.
+    page: /inventory
+  - action: Apply search/filter, select an item.
+    page: /inventory
+  - action: Adjust stock; verify table and detail update.
+    page: /inventory
+  - action: Edit product info/threshold; confirm alert icon changes.
+    page: /inventory
+  - action: Add new product via modal; see it appear in list.
+    page: /inventory
+  - action: Export filtered inventory; download file.
+    page: /inventory
+  - action: Populate dummy data; view new items instantly.
+    page: /inventory
+  success_criteria: All actions are validated, reflected in UI/backend, with instant
+    feedback and accessible interactions.
+  title: Full Inventory Management Workflow
